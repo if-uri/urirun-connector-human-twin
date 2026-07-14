@@ -1,0 +1,2 @@
+[urirun.bindings]
+human-twin = urirun_connector_human_twin.core:urirun_bindings

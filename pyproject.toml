@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "urirun-connector-human-twin"
+version = "0.1.0"
+description = "Delegowany reprezentant decyzyjny człowieka: delegation://+approval:// — twin wykonuje wolę człowieka w zakresie, nie omija go"
+requires-python = ">=3.10"
+dependencies = ["urirun", "pyyaml"]
+[project.entry-points."urirun.bindings"]
+human-twin = "urirun_connector_human_twin.core:urirun_bindings"
+[tool.setuptools]
+packages = ["urirun_connector_human_twin"]
