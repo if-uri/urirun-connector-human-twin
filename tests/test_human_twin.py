@@ -6,7 +6,7 @@ def test_bindings():
 
 def test_pypi_publish_in_delegation_approves():
     t = {"id": "IFURI-170", "action": "pypi.publish", "risk": "medium", "reversible": False,
-         "scope": {"org": "if-uri", "package": "urirun-connector-email", "version": "0.1.2"},
+         "scope": {"org": "urirun-connectors", "package": "urirun-connector-email", "version": "0.1.2"},
          "tests": "passed", "smoke": "passed", "secrets": "none"}
     d = core.assess(t)
     assert d["decision"] == "approve_delegated" and d["delegation_id"] == "publish-generated-connectors"
@@ -32,6 +32,6 @@ def test_credential_export_never():
     assert core.assess({"id": "C", "action": "credential.export"})["decision"] == "escalate_to_human"
 
 def test_conditions_unmet_asks():
-    t = {"id": "P", "action": "pypi.publish", "risk": "medium", "scope": {"org": "if-uri", "package": "urirun-connector-x"},
+    t = {"id": "P", "action": "pypi.publish", "risk": "medium", "scope": {"org": "urirun-connectors", "package": "urirun-connector-x"},
          "tests": "failed"}
     assert core.assess(t)["decision"] == "ask_clarification"
