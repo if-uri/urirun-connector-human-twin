@@ -11,3 +11,5 @@ dependencies = ["urirun", "pyyaml"]
 human-twin = "urirun_connector_human_twin.core:urirun_bindings"
 [tool.setuptools]
 packages = ["urirun_connector_human_twin"]
+[tool.setuptools.package-data]
+urirun_connector_human_twin = ["delegations.default.yaml"]

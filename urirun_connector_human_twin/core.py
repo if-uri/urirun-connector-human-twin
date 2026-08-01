@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +27,8 @@ deleg_conn = urirun.connector("delegation", scheme="delegation")
 approval_conn = urirun.connector("approval", scheme="approval")
 consent_conn = urirun.connector("consent", scheme="consent")
 
-_YAML = Path(os.environ.get("URIRUN_DELEGATIONS_YAML") or "~/github/if-uri/delegations.yaml").expanduser()
+_DEFAULT_DELEGATIONS = Path(__file__).with_name("delegations.default.yaml")
+_YAML = Path(os.environ.get("URIRUN_DELEGATIONS_YAML") or _DEFAULT_DELEGATIONS).expanduser()
 _AUDIT = Path(os.environ.get("URIRUN_TWIN_AUDIT") or "~/.urirun/host-dashboard/twin-audit.jsonl").expanduser()
 _MEMORY = Path(os.environ.get("URIRUN_TWIN_MEMORY") or "~/.urirun/host-dashboard/twin-decisions.jsonl").expanduser()
 _RISK_ORDER = {"low": 0, "medium": 1, "high": 2}
@@ -60,6 +62,8 @@ def _risk(ticket: dict) -> str:
 
 def _delegation_match(action: str, scope: dict, risk: str) -> dict | None:
     for d in (_cfg().get("delegations") or []):
+        if not _delegation_active(d):
+            continue
         allow = d.get("allow") or {}
         if action not in (allow.get("actions") or []):
             continue
@@ -70,6 +74,19 @@ def _delegation_match(action: str, scope: dict, risk: str) -> dict | None:
             continue
         return d
     return None
+
+
+def _delegation_active(delegation: dict) -> bool:
+    raw = str(delegation.get("expires_at") or "").strip()
+    if not raw:
+        return False
+    try:
+        expires_at = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if expires_at.tzinfo is None:
+        return False
+    return expires_at.astimezone(timezone.utc) > datetime.now(timezone.utc)
 
 
 def _scope_ok(rule_scope: dict, ticket_scope: dict) -> bool:

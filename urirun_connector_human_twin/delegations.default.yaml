@@ -1,0 +1,11 @@
+# Safe packaged baseline. Human-specific delegations must be supplied explicitly
+# with URIRUN_DELEGATIONS_YAML; the connector never grants delegated authority by default.
+humans: {}
+delegations: []
+twin_never:
+  - credential.export
+  - credential.create
+  - read_plaintext_passwords
+  - exfiltrate_secrets
+  - bypass_auth
+  - disable_security_policy
